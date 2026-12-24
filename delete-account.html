@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>듀오콕 계정 삭제 요청</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>듀오콕 계정 삭제 요청</h1>
+<p>앱이 있다면 <strong>[프로필] → [회원 탈퇴]</strong>에서 바로 삭제할 수 있습니다. 앱이 없다면 아래로 요청하세요. 앱을 다시 설치할 필요가 없습니다.</p>
+<h2>삭제되는 정보</h2>
+<p>로그인 정보, 프로필, 영상, 컨택 요청과 모든 대화가 삭제되며 되돌릴 수 없습니다.</p>
+<h2>남는 정보</h2>
+<p>신고 내용과 신고된 대화의 최근 50개 메시지, 신고 대상 닉네임은 신고 처리를 위해 보관하며, 필요가 없어지면 삭제합니다.</p>
+<h2>요청하기</h2>
+<p>다른 사람이 대신 삭제하지 못하도록, 적어 주신 연락처로 본인 확인을 한 뒤 삭제합니다.</p>
+<form id="form">
+<label for="nickname">듀오콕 닉네임</label>
+<input id="nickname" required minlength="2" maxlength="12">
+<label for="login">로그인 방법</label>
+<select id="login"><option>구글</option><option>카카오</option><option>네이버</option></select>
+<label for="contact">답변받을 이메일 또는 전화번호</label>
+<input id="contact" required minlength="5" maxlength="100">
+<button>삭제 요청 보내기</button>
+</form>
+<p id="result" role="status"></p>
+<p>문의: fly2270@gmail.com</p>
+<script>
+// 앱에도 들어 있는 공개용 키. 요청을 남기는 것만 되고 읽을 수는 없다
+const URL_ = 'https://gulrmerwmrgeufsemugz.supabase.co/rest/v1/takedowns', KEY = 'sb_publishable_N9Wdu9kNqYBmaP_aYsLjiw_ckkjL92s';
+const form = document.getElementById('form'), result = document.getElementById('result');
+const value = (id) => document.getElementById(id).value.trim();
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (value('nickname').length < 2 || value('contact').length < 5) {
+    result.textContent = '닉네임은 2자 이상, 연락처는 5자 이상 적어 주세요.';
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const r = await fetch(URL_, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ reply_to: value('contact'), detail: '[계정 삭제 요청] 닉네임: ' + value('nickname') + ', 로그인: ' + value('login') }),
+    });
+    if (!r.ok) throw new Error(r.status);
+    form.hidden = true;
+    result.textContent = '요청을 접수했습니다. 적어 주신 연락처로 답변드리겠습니다.';
+  } catch {
+    result.textContent = '보내지 못했습니다. 잠시 후 다시 시도하거나 아래 문의처로 알려 주세요.';
+    button.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
